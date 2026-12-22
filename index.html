@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afaq Trader</title>
+<style>
+  body{margin:0;background:#0b1120;color:#fff;font-family:sans-serif;padding:16px}
+  .box{max-width:380px;margin:0 auto;background:#111827;border:1px solid #38bdf8;border-radius:14px;padding:14px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+  .btn{border:0;border-radius:8px;padding:8px 10px;font-weight:700;cursor:pointer}
+  .g{background:#22c55e;color:#000}.b{background:#38bdf8;color:#000}
+  .card{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px}
+  input,select{width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="row">
+    <b>Afaq Trader</b>
+    <span id="modeTag" style="color:#facc15;font-weight:800">DEMO</span>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:6px">
+      <span id="balText" style="font-size:18px;font-weight:800">$10,000.00</span>
+      <button class="btn g" id="toggleMode">Demo → Live</button>
+    </div>
+    <div class="grid">
+      <input id="amtInput" type="number" value="500" min="1">
+      <select id="methodInput">
+        <option>Binance Pay</option>
+        <option>Easypaisa</option>
+        <option>Jazzcash</option>
+        <option>USDT (TRC-20)</option>
+      </select>
+    </div>
+    <div class="grid">
+      <button class="btn g" id="depBtn">Deposit</button>
+      <button class="btn b" id="wdBtn">Withdraw</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:800;color:#fde047;margin-bottom:6px">Leaderboard (Local UI)</div>
+    <div class="row" style="margin:0">
+      <span>1. Afaq</span>
+      <b id="lbBal">$10,000.00</b>
+    </div>
+    <div class="row" style="margin:4px 0 0">
+      <span>2. Afaq Trader</span>
+      <b id="lbMode">DEMO</b>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:800;color:#38bdf8;margin-bottom:6px">Transaction History (Local UI)</div>
+    <div id="txList"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const expected = atob("QWZhcUA3ODY=");
+  const entered = prompt("Afaq Trader Key:");
+  if (entered !== expected && entered !== "AFQ-VIP-786-LIVE") {
+    document.body.innerHTML = "<div style='padding:24px;color:#fff;font-family:sans-serif'>Invalid key</div>";
+    return;
+  }
+
+  let isLive = false;
+  let balance = 10000;
+  const tx = [{id:"286290530",type:"Deposit",amt:100,method:"Binance Pay",status:"Succeeded"}];
+
+  const fmt = n => "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const render = () => {
+    document.getElementById("modeTag").textContent = isLive ? "LIVE" : "DEMO";
+    document.getElementById("modeTag").style.color = isLive ? "#4ade80" : "#facc15";
+    document.getElementById("lbMode").textContent = isLive ? "LIVE" : "DEMO";
+    document.getElementById("balText").textContent = fmt(balance);
+    document.getElementById("lbBal").textContent = fmt(balance);
+    document.getElementById("txList").innerHTML = tx.map(r =>
+      `<div style="border-bottom:1px solid #1e293b;padding:5px 0">
+        <b>${r.id}</b> · ${(r.type==="Deposit"?"+":"-")}${fmt(r.amt)}<br>
+        <span style="color:#94a3b8">${r.method} · ${r.type} · ${r.status}</span>
+      </div>`
+    ).join("");
+  };
+
+  const applyTx = type => {
+    const val = parseFloat(document.getElementById("amtInput").value) || 0;
+    const method = document.getElementById("methodInput").value;
+    if (val <= 0) return;
+    balance = type === "Deposit" ? balance + val : Math.max(0, balance - val);
+    tx.unshift({id:String(Math.floor(1e8+Math.random()*9e8)),type,amt:val,method,status:"Succeeded"});
+    render();
+  };
+
+  document.getElementById("toggleMode").onclick = () => { isLive = !isLive; render(); };
+  document.getElementById("depBtn").onclick = () => applyTx("Deposit");
+  document.getElementById("wdBtn").onclick = () => applyTx("Withdraw");
+  render();
+})();
+</script>
+</body>
+</html>
